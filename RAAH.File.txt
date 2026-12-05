@@ -1,0 +1,324 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <sstream>
+#include <algorithm>
+#include <limits>
+using namespace std;
+
+struct Career {
+    string name, description;
+    vector<string> skills;
+    vector<string> roadmap;
+};
+struct Student {
+    string name, education;
+    vector<string> interests, skills;
+    vector<int> completed;
+#
+const vector<string> interestOptions = {
+    "Technology", "Mathematics", "Design", "Communication", "Business",
+    "Science", "Helping People", "Writing", "Problem Solving", "Teaching"
+};
+const vector<string> skillOptions = {
+    "Programming", "Mathematics", "Problem Solving", "Communication", "Design",
+    "Writing", "Research", "Teamwork", "Data Analysis", "Planning",
+    "Creativity", "Basic Computer Skills"
+};
+const vector<Career> careers = {
+    {"Software Developer", "Build software and applications.",
+     {"Programming", "Problem Solving", "Teamwork", "Basic Computer Skills"},
+     {"Learn C++ fundamentals", "Practice functions and arrays", "Build a small application", "Learn Git basics", "Create a portfolio project"}},
+    {"Data Analyst", "Study data to support decisions.",
+     {"Mathematics", "Data Analysis", "Problem Solving", "Research"},
+     {"Learn spreadsheet basics", "Study descriptive statistics", "Practice data cleaning", "Create charts", "Complete a sample data project"}},
+    {"UI/UX Designer", "Design accessible and useful interfaces.",
+     {"Design", "Creativity", "Communication", "Research"},
+     {"Learn design principles", "Study user needs", "Sketch wireframes", "Create a clickable prototype", "Test with users"}},
+    {"Cybersecurity Analyst", "Help protect computer systems and information.",
+     {"Basic Computer Skills", "Problem Solving", "Research", "Communication"},
+     {"Learn computer networking basics", "Study online safety", "Learn operating system basics", "Practice defensive security labs", "Document a security awareness project"}},
+    {"Business Analyst", "Understand business problems and suggest improvements.",
+     {"Communication", "Data Analysis", "Planning", "Problem Solving"},
+     {"Learn business process basics", "Practice spreadsheet analysis", "Gather sample requirements", "Draw process diagrams", "Present an improvement proposal"}},
+    {"Science Research Assistant", "Support research and experiments.",
+     {"Research", "Mathematics", "Writing", "Teamwork"},
+     {"Practice scientific reading", "Learn research ethics", "Study basic statistics", "Summarize a research paper", "Prepare a sample research report"}},
+    {"Technical Writer", "Explain technical information clearly.",
+     {"Writing", "Communication", "Research", "Basic Computer Skills"},
+     {"Practice clear writing", "Learn documentation structure", "Write a user guide", "Review accessibility", "Build a writing portfolio"}},
+    {"Education Technology Specialist", "Create useful digital learning resources.",
+     {"Teaching", "Communication", "Creativity", "Planning"},
+     {"Explore learning design", "Plan a short lesson", "Create learning materials", "Collect learner feedback", "Improve a sample lesson"}}
+};
+
+int readInt(const string& prompt, int low, int high) {
+    while (true) {
+        cout << prompt;
+        string line;
+        if (!getline(cin, line)) return low;
+        stringstream ss(line);
+        int n; char extra;
+        if ((ss >> n) && !(ss >> extra) && n >= low && n <= high) return n;
+        cout << "Please enter a number from " << low << " to " << high << ".\n";
+    }
+}
+string readText(const string& prompt) {
+    cout << prompt;
+    string value;
+    getline(cin, value);
+    return value;
+}
+bool contains(const vector<string>& v, const string& item) {
+    return find(v.begin(), v.end(), item) != v.end();
+}
+void printOptions(const vector<string>& options) {
+    for (size_t i = 0; i < options.size(); ++i)
+        cout << i + 1 << ". " << options[i] << "\n";
+}
+vector<string> chooseMany(const vector<string>& options, const string& heading) {
+    vector<string> result;
+    cout << "\n" << heading << " (choose numbers, 0 to finish):\n";
+    printOptions(options);
+    while (true) {
+        int n = readInt("Choice: ", 0, (int)options.size());
+        if (n == 0) break;
+        if (!contains(result, options[n - 1])) result.push_back(options[n - 1]);
+        else cout << "Already selected.\n";
+    }
+    return result;
+}
+void createProfile(Student& s) {
+    cout << "\n=== CREATE / UPDATE PROFILE ===\n";
+    s.name = readText("Student name: ");
+    if (s.name.empty()) s.name = "Student";
+    cout << "1. Matric  2. Intermediate  3. University  4. Other\n";
+    const vector<string> edu = {"Matric", "Intermediate", "University", "Other"};
+    s.education = edu[readInt("Education: ", 1, 4) - 1];
+    s.interests = chooseMany(interestOptions, "Your interests");
+    s.skills = chooseMany(skillOptions, "Your current skills");
+    s.selectedCareer = -1;
+    s.completed.clear();
+    cout << "Profile updated successfully.\n";
+}
+int scoreCareer(const Student& s, int index) {
+    int score = 0;
+    for (const string& skill : careers[index].skills)
+        if (contains(s.skills, skill)) score += 3;
+    const vector<vector<string>> relevant = {
+        {"Technology", "Problem Solving", "Mathematics"},
+        {"Mathematics", "Science", "Problem Solving"},
+        {"Design", "Helping People", "Technology"},
+        {"Technology", "Problem Solving", "Science"},
+        {"Business", "Communication", "Problem Solving"},
+        {"Science", "Mathematics", "Writing"},
+        {"Writing", "Communication", "Technology"},
+        {"Teaching", "Helping People", "Technology"}
+    };
+    for (const string& interest : relevant[index])
+        if (contains(s.interests, interest)) score += 2;
+    return score;
+}
+void recommendations(const Student& s) {
+    vector<pair<int,int>> ranking;
+    for (int i = 0; i < (int)careers.size(); ++i)
+        ranking.push_back({scoreCareer(s, i), i});
+    sort(ranking.begin(), ranking.end(), [](const pair<int,int>& a, const pair<int,int>& b) {
+        if (a.first != b.first) return a.first > b.first;
+        return a.second < b.second;
+    });
+    cout << "\n=== CAREER EXPLORATION MATCHES ===\n";
+    cout << "These are rule-based exploration suggestions, not guarantees.\n";
+    for (int i = 0; i < 5 && i < (int)ranking.size(); ++i)
+        cout << i + 1 << ". " << careers[ranking[i].second].name
+             << " | Match points: " << ranking[i].first << "\n";
+    cout << "Consider personal goals, opportunities and qualified guidance too.\n";
+}
+int pickCareer() {
+    cout << "\n=== AVAILABLE CAREERS ===\n";
+    for (size_t i = 0; i < careers.size(); ++i)
+        cout << i + 1 << ". " << careers[i].name << "\n";
+    return readInt("Choose career number: ", 1, (int)careers.size()) - 1;
+}
+void careerInfo() {
+    int id = pickCareer();
+    const Career& c = careers[id];
+    cout << "\n" << c.name << "\n" << c.description << "\nUseful skills:\n";
+    for (const string& skill : c.skills) cout << "- " << skill << "\n";
+}
+void skillGap(const Student& s) {
+    int id = pickCareer();
+    cout << "\n=== SKILL GAP: " << careers[id].name << " ===\n";
+    int have = 0;
+    for (const string& skill : careers[id].skills) {
+        bool known = contains(s.skills, skill);
+        cout << (known ? "[Have] " : "[Explore] ") << skill << "\n";
+        if (known) ++have;
+    }
+    cout << "Skills selected: " << have << "/" << careers[id].skills.size() << "\n";
+    cout << "Self-reported skills are not verified assessments.\n";
+}
+void selectRoadmap(Student& s) {
+    s.selectedCareer = pickCareer();
+    s.completed.assign(careers[s.selectedCareer].roadmap.size(), 0);
+    cout << "Roadmap selected for " << careers[s.selectedCareer].name << ".\n";
+}
+void showRoadmap(const Student& s) {
+    if (s.selectedCareer < 0) { cout << "Select a roadmap first (menu 5).\n"; return; }
+    const Career& c = careers[s.selectedCareer];
+    cout << "\n=== ROADMAP: " << c.name << " ===\n";
+    int done = 0;
+    for (size_t i = 0; i < c.roadmap.size(); ++i) {
+        bool complete = i < s.completed.size() && s.completed[i];
+        cout << i + 1 << ". [" << (complete ? 'X' : ' ') << "] " << c.roadmap[i] << "\n";
+        if (complete) ++done;
+    }
+    cout << "Progress: " << done << "/" << c.roadmap.size() << " tasks\n";
+}
+void updateProgress(Student& s) {
+    if (s.selectedCareer < 0) { cout << "Select a roadmap first (menu 5).\n"; return; }
+    showRoadmap(s);
+    int n = readInt("Task to toggle (0 to cancel): ", 0, (int)s.completed.size());
+    if (n != 0) {
+        s.completed[n - 1] = !s.completed[n - 1];
+        cout << "Progress updated.\n";
+    }
+}
+void compareCareers(const Student& s) {
+    cout << "\nFirst career:\n";
+    int a = pickCareer();
+    cout << "\nSecond career:\n";
+    int b = pickCareer();
+    for (int id : {a,b}) {
+        cout << "\n" << careers[id].name << "\n";
+        cout << "Description: " << careers[id].description << "\n";
+        cout << "Rule-based match points: " << scoreCareer(s,id) << "\n";
+        cout << "Skills to explore: ";
+        bool any = false;
+        for (const string& skill : careers[id].skills)
+            if (!contains(s.skills,skill)) { cout << skill << "; "; any = true; }
+        if (!any) cout << "No listed gaps";
+        cout << "\n";
+    }
+}
+void interestQuiz(Student& s) {
+    cout << "\n=== QUICK INTEREST QUIZ ===\n";
+    const vector<pair<string,string>> questions = {
+        {"Do you enjoy solving technology problems?", "Technology"},
+        {"Do you like working with numbers?", "Mathematics"},
+        {"Do you enjoy creating visual designs?", "Design"},
+        {"Do you like explaining ideas to others?", "Communication"},
+        {"Are you interested in business decisions?", "Business"},
+        {"Do you enjoy scientific questions?", "Science"},
+        {"Do you enjoy helping others learn?", "Teaching"},
+        {"Do you like writing explanations or stories?", "Writing"}
+    };
+    int yes = 0;
+    for (const auto& q : questions) {
+        cout << q.first << "\n1. Yes  2. No\n";
+        if (readInt("Answer: ",1,2) == 1) {
+            ++yes;
+            if (!contains(s.interests,q.second)) s.interests.push_back(q.second);
+        }
+    }
+    cout << "Quiz completed. " << yes << " interests added/confirmed.\n";
+    cout << "Recommendations may now change.\n";
+}
+void showProfile(const Student& s) {
+    cout << "\n=== STUDENT PROFILE ===\nName: " << s.name
+         << "\nEducation: " << s.education << "\nInterests: ";
+    if (s.interests.empty()) cout << "None";
+    for (const string& x : s.interests) cout << x << "; ";
+    cout << "\nSkills: ";
+    if (s.skills.empty()) cout << "None";
+    for (const string& x : s.skills) cout << x << "; ";
+    cout << "\n";
+    showRoadmap(s);
+}
+// Quoted string serialization handles spaces in names and option labels.
+void saveProfile(const Student& s) {
+    ofstream out("raah_profile.txt");
+    if (!out) { cout << "Could not save profile.\n"; return; }
+    out << s.name << '\n' << s.education << '\n';
+    out << s.interests.size() << '\n';
+    for (const string& x : s.interests) out << x << '\n';
+    out << s.skills.size() << '\n';
+    for (const string& x : s.skills) out << x << '\n';
+    out << s.selectedCareer << '\n' << s.completed.size() << '\n';
+    for (int x : s.completed) out << x << '\n';
+    cout << "Saved to raah_profile.txt\n";
+}
+bool loadProfile(Student& s) {
+    ifstream in("raah_profile.txt");
+    if (!in) return false;
+    Student temp;
+    size_t n;
+    if (!getline(in,temp.name) || !getline(in,temp.education)) return false;
+    if (!(in >> n) || n > 100) return false;
+    in.ignore(numeric_limits<streamsize>::max(), '\n');
+    for (size_t i=0;i<n;++i) {
+        string x; if (!getline(in,x)) return false; temp.interests.push_back(x);
+    }
+    if (!(in >> n) || n > 100) return false;
+    in.ignore(numeric_limits<streamsize>::max(), '\n');
+    for (size_t i=0;i<n;++i) {
+        string x; if (!getline(in,x)) return false; temp.skills.push_back(x);
+    }
+    if (!(in >> temp.selectedCareer) || temp.selectedCareer < -1 ||
+        temp.selectedCareer >= (int)careers.size()) return false;
+    if (!(in >> n) || n > 100) return false;
+    for (size_t i=0;i<n;++i) {
+        int x; if (!(in >> x) || (x!=0 && x!=1)) return false;
+        temp.completed.push_back(x);
+    }
+    if (temp.selectedCareer >= 0 &&
+        temp.completed.size() != careers[temp.selectedCareer].roadmap.size()) return false;
+    if (temp.selectedCareer == -1 && !temp.completed.empty()) return false;
+    s = temp;
+    return true;
+}
+int main() {
+    Student student;
+    cout << "===========================================\n";
+    cout << "    RAAH - SMART CAREER & FUTURE PLANNER\n";
+    cout << "===========================================\n";
+    if (loadProfile(student)) cout << "Saved profile loaded. Welcome " << student.name << "!\n";
+    else { cout << "Welcome! Let's create your profile.\n"; createProfile(student); }
+    while (true) {
+        cout << "\n========== MAIN MENU ==========\n"
+             << "1. Create / Update Profile\n"
+             << "2. Career Recommendations\n"
+             << "3. Skill Gap Analysis\n"
+             << "4. Career Information\n"
+             << "5. Select Learning Roadmap\n"
+             << "6. View Learning Roadmap\n"
+             << "7. Update Progress\n"
+             << "8. Compare Two Careers\n"
+             << "9. Interest Quiz\n"
+             << "10. View My Profile\n"
+             << "11. Save Profile\n"
+             << "12. Load Profile\n"
+             << "0. Save and Exit\n";
+        int choice = readInt("Choose an option: ",0,12);
+        switch (choice) {
+            case 1: createProfile(student); break;
+            case 2: recommendations(student); break;
+            case 3: skillGap(student); break;
+            case 4: careerInfo(); break;
+            case 5: selectRoadmap(student); break;
+            case 6: showRoadmap(student); break;
+            case 7: updateProgress(student); break;
+            case 8: compareCareers(student); break;
+            case 9: interestQuiz(student); break;
+            case 10: showProfile(student); break;
+            case 11: saveProfile(student); break;
+            case 12: {
+                if (loadProfile(student)) cout << "Profile loaded.\n";
+                else cout << "No valid saved profile found.\n";
+                break;
+            }
+            case 0: saveProfile(student); cout << "Thank you for using RAAH!\n"; return 0;
+        }
+    }
+}
