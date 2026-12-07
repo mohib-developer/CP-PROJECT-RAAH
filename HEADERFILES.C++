@@ -16,7 +16,8 @@ struct Student {
     string name, education;
     vector<string> interests, skills;
     vector<int> completed;
-#
+};
+
 const vector<string> interestOptions = {
     "Technology", "Mathematics", "Design", "Communication", "Business",
     "Science", "Helping People", "Writing", "Problem Solving", "Teaching"
