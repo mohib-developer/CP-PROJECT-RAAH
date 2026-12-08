@@ -193,3 +193,64 @@ inline void toggleRoadmapStep(Student& st) {
         cout << addCol(COL_YELLOW, "  Select a roadmap first (option 5).") << endl;
         return;
     }
+    showRoadmap(st);
+    int num = askInt("Step to mark/unmark (0 to cancel): ", 0, (int)st.doneSteps.size());
+    if (num != 0) {
+        if (st.doneSteps[num - 1] == 0) st.doneSteps[num - 1] = 1;
+        else st.doneSteps[num - 1] = 0;
+        okMsg("Step updated.");
+    }
+}
+
+inline void compareCareers(const Student& st) {
+    cout << endl << addCol(COL_BLUE, "First career:") << endl;
+    int c1 = askCareerChoice();
+    cout << endl << addCol(COL_PURPLE, "Second career:") << endl;
+    int c2 = askCareerChoice();
+
+    int chosen[2] = {c1, c2};
+    for (int k = 0; k < 2; k++) {
+        const Career& c = careersList[chosen[k]];
+        cout << endl << addCol(COL_PINK, c.title) << endl;
+        cout << "  " << c.desc << endl;
+        cout << "  " << addCol(COL_BLUE, "Score: ") << addCol(COL_MINT, to_string(getCareerScore(st, chosen[k]))) << endl;
+        cout << "  " << addCol(COL_YELLOW, "Skills to learn: ");
+
+        bool anyGap = false;
+        for (int i = 0; i < (int)c.reqSkills.size(); i++) {
+            if (!isInList(st.skills, c.reqSkills[i])) {
+                cout << addCol(COL_PEACH, c.reqSkills[i]) << "  ";
+                anyGap = true;
+            }
+        }
+        if (!anyGap) cout << addCol(COL_MINT, "None");
+        cout << endl;
+    }
+}
+
+inline void showFullProfile(const Student& st) {
+    cout << endl << addCol(COL_PINK, "--- Student Profile ---") << endl;
+    cout << "  " << addCol(COL_BLUE, "Name:      ") << addCol(COL_MINT, st.name) << endl;
+    cout << "  " << addCol(COL_BLUE, "Education: ") << st.edu << endl;
+    cout << "  " << addCol(COL_BLUE, "Goal Note: ") << addCol(COL_YELLOW, st.note) << endl;
+
+    cout << "  " << addCol(COL_PURPLE, "Interests: ");
+    if (st.interests.empty()) cout << "None";
+    for (int i = 0; i < (int)st.interests.size(); i++) {
+        cout << st.interests[i];
+        if (i + 1 < (int)st.interests.size()) cout << ", ";
+    }
+    cout << endl;
+
+    cout << "  " << addCol(COL_PURPLE, "Skills:    ");
+    if (st.skills.empty()) cout << "None";
+    for (int i = 0; i < (int)st.skills.size(); i++) {
+        cout << st.skills[i];
+        if (i + 1 < (int)st.skills.size()) cout << ", ";
+    }
+    cout << endl;
+
+    showRoadmap(st);
+}
+
+#endif
