@@ -48,3 +48,39 @@ inline string makeProgressBar(int done, int total) {
     res += "] " + to_string(per) + "%";
     return res;
 }
+// reads integer safely and checks range
+inline int askInt(const string& q, int lo, int hi) {
+    while (true) {
+        try {
+            cout << addCol(COL_BLUE, q);
+            string buf;
+            if (!getline(cin, buf)) {
+                throw runtime_error("Input stream closed.");
+            }
+            stringstream ss(buf);
+            int val;
+            char ch;
+            if (!(ss >> val) || (ss >> ch)) {
+                throw invalid_argument("Please type a number only.");
+            }
+            if (val < lo || val > hi) {
+                throw out_of_range("Enter a number from " + to_string(lo) + " to " + to_string(hi) + ".");
+            }
+            return val;
+        }
+        catch (const exception& e) {
+            errMsg(e.what());
+        }
+    }
+}
+
+inline string askLine(const string& q) {
+    cout << addCol(COL_BLUE, q);
+    string s;
+    if (!getline(cin, s)) {
+        throw runtime_error("Could not read text.");
+    }
+    return s;
+}
+
+#endif
