@@ -1,102 +1,42 @@
-a#include <iostream>
-#include <stdexcept>
-#include "member1_ui.hpp"
-#include "member2_profile.hpp"
-#include "member3_careers.hpp"
+# Member 3 Module: Career Catalog, Scoring Engine, Skill Gap & Roadmaps (`member3_careers.hpp`)
 
-using namespace std;
+**Author:** Arslan Haider (Member 3)  
+**Project:** RAAH - Career Planner  
+**Dependencies:** `member1_ui.hpp` (UI helpers, progress bars, color constants, input validation) and `member2_profile.hpp` (`Student` struct and `isInList` / `showChoices` helpers)
 
-int main() {
-    Student student;
+---
 
-    cout << endl << addCol(COL_PINK, "========================================") << endl
-         << addCol(COL_PURPLE, "       RAAH - CAREER PLANNER") << endl
-         << addCol(COL_PINK, "========================================") << endl << endl;
+## Overview
 
-    try {
-        if (loadFromFile(student, (int)careersList.size(), getPlanLengths())) {
-            okMsg("Loaded profile for " + student.name);
-        }
-        else {
-            cout << addCol(COL_YELLOW, "  No saved file found. Creating new profile.") << endl;
-            setupProfile(student);
-        }
-    }
-    catch (const exception& e) {
-        errMsg("Load error: " + string(e.what()));
-        cout << addCol(COL_YELLOW, "  Starting with a fresh profile.") << endl;
-        setupProfile(student);
-    }
+`member3_careers.hpp` powers the career guidance and roadmap tracking engine of **RAAH - Career Planner**. It defines the `Career` structure and curated career catalog, calculates how well a student's skills and interests match each career, identifies skill gaps, enables side-by-side career comparisons, and lets users manage step-by-step learning roadmaps.
 
-    while (true) {
-        try {
-            cout << endl << addCol(COL_PURPLE, "=== MAIN MENU ===") << endl
-                 << addCol(COL_PINK,   " 1.") << " Create / Update Profile" << endl
-                 << addCol(COL_MINT,   " 2.") << " Career Suggestions" << endl
-                 << addCol(COL_BLUE,   " 3.") << " Skill Gap" << endl
-                 << addCol(COL_YELLOW, " 4.") << " Career Info" << endl
-                 << addCol(COL_PINK,   " 5.") << " Select Roadmap" << endl
-                 << addCol(COL_MINT,   " 6.") << " View Roadmap" << endl
-                 << addCol(COL_BLUE,   " 7.") << " Update Progress" << endl
-                 << addCol(COL_YELLOW, " 8.") << " Compare Careers" << endl
-                 << addCol(COL_PINK,   " 9.") << " Interest Quiz" << endl
-                 << addCol(COL_MINT,   "10.") << " View Profile" << endl
-                 << addCol(COL_BLUE,   "11.") << " Save Profile" << endl
-                 << addCol(COL_YELLOW, "12.") << " Load Profile" << endl
-                 << addCol(COL_PEACH,  " 0.") << " Save and Exit" << endl;
+---
 
-            int choice = askInt("Enter choice: ", 0, 12);
+## Key Components & Data Structures
 
-            switch (choice) {
-                case 1:
-                    setupProfile(student);
-                    break;
-                case 2:
-                    showRecommendations(student);
-                    break;
-                case 3:
-                    showSkillGap(student);
-                    break;
-                case 4:
-                    showCareerInfo();
-                    break;
-                case 5:
-                    setRoadmap(student);
-                    break;
-                case 6:
-                    showRoadmap(student);
-                    break;
-                case 7:
-                    toggleRoadmapStep(student);
-                    break;
-                case 8:
-                    compareCareers(student);
-                    break;
-                case 9:
-                    doQuiz(student);
-                    break;
-                case 10:
-                    showFullProfile(student);
-                    break;
-                case 11:
-                    saveToFile(student);
-                    break;
-                case 12:
-                    if (loadFromFile(student, (int)careersList.size(), getPlanLengths())) {
-                        okMsg("Profile loaded.");
-                    }
-                    else {
-                        cout << addCol(COL_YELLOW, "  No saved file found.") << endl;
-                    }
-                    break;
-                case 0:
-                    saveToFile(student);
-                    cout << endl << addCol(COL_PINK, "  Thank you for using RAAH!") << endl << endl;
-                    return 0;
-            }
-        }
-        catch (const exception& e) {
-            errMsg(e.what());
-        }
-    }
-}
+### 1. `Career` Structure
+Represents a single career path with its guidance data and learning plan:
+- `title` (`string`): Name of the career role.
+- `desc` (`string`): Short summary of what the role involves.
+- `reqSkills` (`vector<string>`): Core skills expected for the career.
+- `plan` (`vector<string>`): Ordered 5-step learning roadmap for getting started.
+
+### 2. Built-In Career Catalog (`careersList`)
+Includes **8 career options**, each with a description, 4 required skills, and a 5-step roadmap:
+1. **Software Developer**
+2. **Data Analyst**
+3. **UI/UX Designer**
+4. **Cybersecurity Analyst**
+5. **Business Analyst**
+6. **Science Research Assistant**
+7. **Technical Writer**
+8. **Education Technology Specialist**
+
+---
+
+## Functions Breakdown
+
+| Function | Purpose & Behavior |
+| :--- | :--- |
+| **`getPlanLengths()`** | Returns a `vector<int>` containing the number of roadmap steps for every career in `careersList`, used by profile file loading to verify step count consistency. |
+| **`getCareerScore(st, idx)`** | Validates `idx` (throwing `out_of_range` if invalid) and computes a match score
