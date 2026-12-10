@@ -1,27 +1,35 @@
-<<<<<<< HEAD
+
 #ifndef MEMBER2_PROFILE_HPP
 #define MEMBER2_PROFILE_HPP
 
-=======
->>>>>>> 9a17986f4752f95737723ee25515c940b641ed47
-#include <iostream>
-#include <string>           
-#include <vector>
+#include <algorithm>
 #include <fstream>
-<<<<<<< HEAD
+#include <iostream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 using namespace std;
 
 struct Student {
     string name;
+    string education;
     string edu;
     string note;
     vector<string> interests;
     vector<string> skills;
+    vector<int> completed;
     vector<int> doneSteps;
     int careerIdx = -1;
+};
+
+struct Career {
+    string name;
+    string description;
+    vector<string> skills;
+    vector<string> roadmap;
 };
 
 const vector<string> allInterests = {
@@ -30,37 +38,17 @@ const vector<string> allInterests = {
 };
 
 const vector<string> allSkills = {
-=======
-#include <sstream>
-#include <algorithm>
-#include <limits>
-using namespace std;
-
-struct Career {
-    string name, description;
-    vector<string> skills;
-    vector<string> roadmap;
-};
-struct Student {
-    string name, education;
-    vector<string> interests, skills;
-    vector<int> completed;
-#
-const vector<string> interestOptions = {
-    "Technology", "Mathematics", "Design", "Communication", "Business",
-    "Science", "Helping People", "Writing", "Problem Solving", "Teaching"
-};
-const vector<string> skillOptions = {
->>>>>>> 9a17986f4752f95737723ee25515c940b641ed47
     "Programming", "Mathematics", "Problem Solving", "Communication", "Design",
     "Writing", "Research", "Teamwork", "Data Analysis", "Planning",
-    "Creativity", "Basic Computer Skills"
+    "Creativity", "Basic Computer Skills", "Teaching"
 };
-<<<<<<< HEAD
+
+const vector<string> interestOptions = allInterests;
+const vector<string> skillOptions = allSkills;
 
 inline bool isInList(const vector<string>& vec, const string& target) {
-    for (int i = 0; i < (int)vec.size(); i++) {
-        if (vec[i] == target) return true;
+    for (const string& item : vec) {
+        if (item == target) return true;
     }
     return false;
 }
@@ -73,7 +61,7 @@ inline bool isInList(const vector<string>& vec, const string& target) {
 
 
 
-=======
+
 const vector<Career> careers = {
     {"Software Developer", "Build software and applications.",
      {"Programming", "Problem Solving", "Teamwork", "Basic Computer Skills"},
@@ -100,4 +88,3 @@ const vector<Career> careers = {
      {"Teaching", "Communication", "Creativity", "Planning"},
      {"Explore learning design", "Plan a short lesson", "Create learning materials", "Collect learner feedback", "Improve a sample lesson"}}
 };
->>>>>>> 9a17986f4752f95737723ee25515c940b641ed47
