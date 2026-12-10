@@ -1,3 +1,19 @@
+#ifndef MEMBER2_PROFILE_HPP
+#define MEMBER2_PROFILE_HPP
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <limits>
+#include <stdexcept>
+#include "member1_ui.hpp"
+
+using namespace std;
+
+
+
+
 inline void showChoices(const vector<string>& list) {
     for (int i = 0; i < (int)list.size(); i++) {
         cout << "  " << addCol(COL_PURPLE, to_string(i + 1) + ".") << " " << list[i] << endl;
